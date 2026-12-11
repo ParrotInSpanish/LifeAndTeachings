@@ -1,0 +1,88 @@
+<!doctype html><html><head><style>*{margin:0}body{background:#000;width:1536px}
+.t{position:relative;width:1536px;height:1536px;overflow:hidden}
+.l{position:absolute;left:0;top:0} .m{mix-blend-mode:multiply}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- broad uneven tone: warm mottling -->
+  <filter id="mottle" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.006" numOctaves="4" seed="7"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.48  0 0 0 0 0.16  2.4 0 0 0 -1.05"/>
+  </filter>
+  <!-- fine speckle -->
+  <filter id="speck" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.1  3 0 0 0 -1.35"/>
+  </filter>
+  <!-- cotton fibres: short curly strands -->
+  <filter id="cotton" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.035 0.05" numOctaves="3" seed="11"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.99  0 0 0 0 0.93  -6 0 0 0 1.05"/>
+  </filter>
+  <!-- washi: long fibres, light and dark -->
+  <filter id="washiLight" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.0035 0.045" numOctaves="3" seed="4"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.82  -5 0 0 0 0.98"/>
+  </filter>
+  <filter id="washiDark" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.05 0.004" numOctaves="2" seed="9"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.12  -9 0 0 0 1.06"/>
+  </filter>
+  <!-- linen weave -->
+  <filter id="weave" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.55 0.012" numOctaves="2" seed="5" result="v"/>
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.012 0.55" numOctaves="2" seed="6" result="h"/>
+   <feComposite in="v" in2="h" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.31  0 0 0 0 0.1  -4.5 0 0 0 2.55"/>
+  </filter>
+  <!-- cold-press tooth (relief lighting) -->
+  <filter id="tooth" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="3" result="n"/>
+   <feDiffuseLighting in="n" surfaceScale="2.6" lighting-color="#ffffff" diffuseConstant="1.15">
+    <feDistantLight azimuth="235" elevation="52"/>
+   </feDiffuseLighting>
+   <feComponentTransfer><feFuncR type="linear" slope="0.9" intercept="0.16"/><feFuncG type="linear" slope="0.9" intercept="0.15"/><feFuncB type="linear" slope="0.9" intercept="0.12"/></feComponentTransfer>
+  </filter>
+  <!-- crumpled / pressed creases -->
+  <filter id="crumple" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.0065" numOctaves="3" seed="21" result="n"/>
+   <feDiffuseLighting in="n" surfaceScale="9" lighting-color="#ffffff" diffuseConstant="1.05">
+    <feDistantLight azimuth="225" elevation="60"/>
+   </feDiffuseLighting>
+   <feComponentTransfer><feFuncR type="linear" slope="0.55" intercept="0.5"/><feFuncG type="linear" slope="0.55" intercept="0.49"/><feFuncB type="linear" slope="0.55" intercept="0.46"/></feComponentTransfer>
+  </filter>
+  <!-- handmade pulp inclusions: sparse dark flecks + bright flecks -->
+  <filter id="flecks" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.09" numOctaves="1" seed="31"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.08  14 0 0 0 -8.4"/>
+  </filter>
+  <filter id="fleckLight" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="turbulence" baseFrequency="0.07" numOctaves="1" seed="44"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.95  12 0 0 0 -7"/>
+  </filter>
+  <!-- burlap coarse weave relief -->
+  <filter id="burlap" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.22 0.03" numOctaves="2" seed="8" result="a"/>
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.03 0.22" numOctaves="2" seed="13" result="b"/>
+   <feComposite in="a" in2="b" operator="arithmetic" k2="0.5" k3="0.5"/>
+   <feDiffuseLighting surfaceScale="3.5" lighting-color="#fff" diffuseConstant="1.1"><feDistantLight azimuth="235" elevation="50"/></feDiffuseLighting>
+   <feComponentTransfer><feFuncR type="linear" slope="0.8" intercept="0.24"/><feFuncG type="linear" slope="0.8" intercept="0.22"/><feFuncB type="linear" slope="0.8" intercept="0.18"/></feComponentTransfer>
+  </filter>
+  <!-- parchment clouds: light and dark translucent patches -->
+  <filter id="clouds" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.0045 0.009" numOctaves="5" seed="27"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.84  -3.2 0 0 0 1.75"/>
+  </filter>
+  <!-- deckle/burned edge darkening -->
+  <filter id="edge" x="0" y="0" width="100%" height="100%">
+   <feTurbulence stitchTiles="stitch" type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="17" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="40"/>
+  </filter>
+ </defs></svg>
+<div class="t" style="background:#F2E187">
+ <svg class="l m" width="1536" height="1536" style="opacity:.3"><rect width="1536" height="1536" filter="url(#mottle)"/></svg>
+ <svg class="l" width="1536" height="1536" style="opacity:.8"><rect width="1536" height="1536" filter="url(#fleckLight)"/></svg>
+</div>
+<div class="t" style="background:#fff">
+ <svg class="l m" width="1536" height="1536" style="opacity:.9"><rect width="1536" height="1536" filter="url(#flecks)"/></svg>
+ <svg class="l m" width="1536" height="1536" style="opacity:.35"><rect width="1536" height="1536" filter="url(#tooth)"/></svg>
+ <svg class="l m" width="1536" height="1536" style="opacity:.35"><rect width="1536" height="1536" filter="url(#speck)"/></svg>
+</div></body></html>

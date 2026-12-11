@@ -1,0 +1,9 @@
+.DS_Store
+.env
+*.pyc
+__pycache__/
+node_modules/
+engine/public/edits/*
+!engine/public/edits/.gitkeep
+engine/public/sfx/
+scripts/faces
