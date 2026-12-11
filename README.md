@@ -40,6 +40,6 @@ git -C ~/.claude/skills/LifeAndTeachings pull
 - `SKILL.md`: the instructions Claude follows
 - `scripts/`: transcript, clip cutting, per-clip pipeline (`lifeandteachings.sh`), edit tools, drawings prep, scripture cards, music, sound, checks
 - `engine/`: the Remotion engine (source, paper textures, KOD click sounds). Finished edits in `engine/public/edits/` stay on the Mac that made them.
-- `references/`: the style guide, the ink style references and notes
+- `references/`: the ink style references and style notes. The brand style-guide PDFs are not in the repo: ask for them and put them in `references/`.
 
 Not in the repo: finished edits, node packages, the rendered sound-effect cache (`engine/public/sfx/`) and the compiled face tracker (`scripts/faces`); each Mac makes its own.

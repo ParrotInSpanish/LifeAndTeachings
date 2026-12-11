@@ -7,3 +7,4 @@ engine/public/edits/*
 !engine/public/edits/.gitkeep
 engine/public/sfx/earshot-launch/
 scripts/faces
+references/*.pdf
