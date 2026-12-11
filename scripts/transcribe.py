@@ -1,43 +1,34 @@
 #!/usr/bin/env python3
-"""Transcribe a long source video with word timestamps, fast (4 parallel whisper chunks).
+"""Transcribe a long source video with word timestamps, fast (Parakeet, about 2 min for an hour).
 
-  python3 -I transcribe.py <video> <out_dir> [--model small] [--chunks 4]
+  python3 -I transcribe.py <video> <out_dir>
 
 Writes <out_dir>/words.json ([{text, start, end}] in source seconds), <out_dir>/transcript.txt
-("[mm:ss.s] sentence" per segment, for reading and picking clips) and <out_dir>/audio.wav.
+("[mm:ss.s] sentence" per sentence, for reading and picking clips) and <out_dir>/audio.wav.
+Needs parakeet-mlx (python3 -m pip install parakeet-mlx, Apple Silicon).
 """
-import argparse, json, os, subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
+import json, os, shutil, subprocess, sys
 
-ap = argparse.ArgumentParser()
-ap.add_argument("video"); ap.add_argument("out")
-ap.add_argument("--model", default="small"); ap.add_argument("--chunks", type=int, default=4)
-a = ap.parse_args()
-os.makedirs(a.out, exist_ok=True)
-wav = os.path.join(a.out, "audio.wav")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
-dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wav], capture_output=True, text=True).stdout)
-step = dur / a.chunks + 1
-
-
-def run(i):
-    d = os.path.join(a.out, f"chunk{i}"); os.makedirs(d, exist_ok=True)
-    c = os.path.join(d, "c.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(i * (dur / a.chunks)), "-t", str(step), "-i", wav, c], check=True)
-    subprocess.run(["whisper", c, "--model", a.model, "--language", "en", "--fp16", "False", "--threads", "2",
-                    "--word_timestamps", "True", "--output_format", "json", "--output_dir", d], check=True, capture_output=True)
-    return i, json.load(open(os.path.join(d, "c.json")))
-
-
+if len(sys.argv) != 3: sys.exit(__doc__)
+video, out = sys.argv[1], sys.argv[2]
+if not shutil.which("parakeet-mlx"): sys.exit("parakeet-mlx is required: python3 -m pip install parakeet-mlx")
+os.makedirs(out, exist_ok=True)
+wav = os.path.join(out, "audio.wav"); pk = os.path.join(out, "parakeet")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
+subprocess.run(["parakeet-mlx", wav, "--model", "mlx-community/parakeet-tdt-0.6b-v3", "--output-format", "json", "--output-dir", pk], check=True)
+j = json.load(open(os.path.join(pk, "audio.json")))
 words, lines = [], []
-with ThreadPoolExecutor(a.chunks) as ex:
-    for i, j in sorted(ex.map(run, range(a.chunks))):
-        off = i * (dur / a.chunks); lim = (i + 1) * (dur / a.chunks)
-        for s in j["segments"]:
-            if s["start"] + off >= lim or (words and s["start"] + off < words[-1]["end"] - 0.05): continue  # overlap guard
-            lines.append(f"[{int((s['start'] + off) // 60):02d}:{(s['start'] + off) % 60:04.1f}] {s['text'].strip()}")
-            for w in s.get("words", []):
-                words.append({"text": w["word"].strip(), "start": round(w["start"] + off, 2), "end": round(w["end"] + off, 2)})
-json.dump(words, open(os.path.join(a.out, "words.json"), "w"))
-open(os.path.join(a.out, "transcript.txt"), "w").write("\n".join(lines) + "\n")
-print(f"transcribed {dur / 60:.1f} min: {len(words)} words -> {a.out}/transcript.txt")
+for s in j["sentences"]:
+    lines.append(f"[{int(s['start'] // 60):02d}:{s['start'] % 60:04.1f}] {s['text'].strip()}")
+    first = True
+    for t in s["tokens"]:
+        if t["text"].startswith(" ") or first:
+            words.append({"text": t["text"].strip(), "start": round(t["start"], 2), "end": round(t["end"], 2)})
+        else:
+            words[-1]["text"] += t["text"]; words[-1]["end"] = round(t["end"], 2)
+        first = False
+words = [w for w in words if w["text"]]
+json.dump(words, open(os.path.join(out, "words.json"), "w"))
+open(os.path.join(out, "transcript.txt"), "w").write("\n".join(lines) + "\n")
+dur = words[-1]["end"] / 60 if words else 0
+print(f"transcribed {dur:.1f} min: {len(words)} words -> {out}/transcript.txt")

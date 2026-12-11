@@ -30,8 +30,8 @@ git -C ~/.claude/skills/LifeAndTeachings pull
 ## What it needs
 
 - macOS with the Xcode command line tools (`swiftc`: face tracking and photo cutouts are compiled on first use), `ffmpeg` / `ffprobe`, Node 18 or newer.
-- Python 3 with `numpy`, `Pillow` and `soundfile`, and the `whisper` command (`pip install openai-whisper`).
-- **Drawings**: the Flow MCP (free), in the brush-ink style of `references/ink-style/`.
+- Python 3 with `numpy`, `Pillow` and `soundfile`, and `parakeet-mlx` (`pip install parakeet-mlx`, Apple Silicon) for every transcript.
+- **Drawings**: the Flow MCP (free), or the Higgsfield MCP (about 1 credit a drawing), in the brush-ink style of `references/ink-style/`.
 - **Music and sound**: the Audio Studio MCP in `~/mcp-servers/audio-studio-mcp` (or set `AUDIO_STUDIO_DIR`) generates the music bed when no track is supplied; the earshot MCP matches supplied songs to clips and renders and checks the sound effects.
 - **Fonts**: Tablet Gothic Narrow and Abril Text, activated in Adobe Fonts. Without Abril Text the render falls back to Instrument Serif.
 

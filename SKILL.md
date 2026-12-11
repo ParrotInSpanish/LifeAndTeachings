@@ -6,12 +6,12 @@ description: Turn a long teaching / sermon / interview video into up to five ver
 # LifeAndTeachings
 
 A copy of the dopemotion-edit pipeline with its own palette, defaults and house rules. Everything lives in this folder:
-- `scripts/transcribe.py`: fast word-timed transcript of the long source (4 parallel whisper chunks)
+- `scripts/transcribe.py`: fast word-timed transcript of the long source (Parakeet, required)
 - `scripts/cut_clips.py`: cuts the approved clips (one or more ranges each) snapped to word boundaries
-- `scripts/retime.py`: re-times whisper's words onto the real speech in the audio (run by the pipeline after transcribing)
-- `scripts/lifeandteachings.sh`: per-clip pipeline (normalise → whisper → plan → face track → music; `--render-only` renders)
+- `scripts/retime.py`: re-times the transcript's words onto the real speech in the audio (run by the pipeline after transcribing)
+- `scripts/lifeandteachings.sh`: per-clip pipeline (normalise → Parakeet transcript → plan → face track → music; `--render-only` renders)
 - `scripts/edl_tools.py`: the `Edit` class for hand-refining `edl.json` by phrase; **enforces the house rules on save**
-- `scripts/ink_prep.py`: Flow drawings (black ink on white) → transparent PNGs inked in the palette blue
+- `scripts/ink_prep.py`: Flow or Higgsfield drawings (black ink on white) → transparent PNGs inked in the palette blue
 - `scripts/scripture_cards.py`: renders scripture cards (verse, reference, translation) as stills
 - `scripts/use_track.py`: installs a supplied music track as an edit's bed (loudness evened out, -20 LUFS)
 - `scripts/audio_env.py`: loudness envelope; where a word's sound really starts and ends; the quietest point for a cut
@@ -53,11 +53,11 @@ A copy of the dopemotion-edit pipeline with its own palette, defaults and house 
    is marked, at least the first 3 s up to the end of that sentence's caption group. `save()` keeps every
    cut-away after it.
 6. **Face tracking is always on**: the vertical crop follows the speaker's face (Apple Vision).
-7. **Words, clicks and voice land together.** Whisper's word times drift by up to 0.4 s around pauses, which used to
+7. **Words, clicks and voice land together.** The transcriber's word times drift by up to 0.4 s around pauses, which used to
    clip word endings at the cuts and fire captions and clicks off the beat. The pipeline now runs `retime.py`
-   (words re-timed onto the measured speech between silences; the raw whisper output stays in
-   `transcript.whisper.json`), cuts leave 0.10 s before and 0.20 s after each word, and `snapText` makes every word
-   readable on the frame it is spoken. Never re-plan from the raw whisper times.
+   (words re-timed onto the measured speech between silences; the raw Parakeet output stays in
+   `transcript.whisper.json`, a historical file name), cuts leave 0.10 s before and 0.20 s after each word, and `snapText` makes every word
+   readable on the frame it is spoken. Never re-plan from the raw transcript times.
    Three things `retime.py` now does, all learned on LT2633 (shot outdoors by the lake, 2026-11-13):
    - **Noisy takes.** It measures the recording's noise floor. A studio floor (about -72 dB) keeps the old -38 dB
      detector; a floor above -62 dB (wind, water) reads the pauses off the loudness envelope instead, with the
@@ -66,7 +66,7 @@ A copy of the dopemotion-edit pipeline with its own palette, defaults and house 
    - **Hard cuts.** `cut_clips.py` writes `<clip>.joins.json` (where the hook ends and where ranges meet) and the
      pipeline copies it in before re-timing: the speech is split there and no word may land on the wrong side of
      a cut. Without it the hook and the sentence after it were timed as one stretch and the hook's captions ran late.
-   - **Inside one stretch of speech** whisper's own word boundaries are kept; only the two ends are snapped to the
+   - **Inside one stretch of speech** the transcriber's own word boundaries are kept; only the two ends are snapped to the
      measured speech. (Spreading by letter count gave "11" the time of two letters.)
    After any change to a clip's cut, re-run the whole prep so `joins.json` matches the file.
    **Both ends of every word are timed on the sound** (2026-11-16, after abrupt cut-offs): `retime.py` moves each
@@ -231,6 +231,12 @@ A copy of the dopemotion-edit pipeline with its own palette, defaults and house 
    strong lines, charts for numbers, lists for enumerations, ink drawings for images and metaphors, and accent the
    talking-head words. Generate the drawings in Flow (batch per clip with `flow_agent_images` and the style
    references, or `flow_generate` for exact wording), check them by eye, then `ink_prep.py`.
+   Without Flow, use the Higgsfield MCP (about 1 credit a drawing): upload `references/ink-style/scene-02.jpeg`
+   once (`media_upload`, curl PUT to its `upload_url`, `media_confirm` type image) and keep its media id, then
+   `generate_image_batch` with one item per drawing: model `auto` (GPT Image 2.6), aspect `1:1`, resolution `1k`,
+   quality `medium`, `medias: [{"value": "<style id>", "role": "image_references"}]`, the prompt = the subject plus
+   the style block under Drawings. Wait with `jobs_wait`, curl each result URL to a file, check them by eye, then
+   `ink_prep.py`. Say the credit total before a batch of more than ten.
 6. **Check stills** of every scene and every accented caption (at its last on-screen frame, to prove no text is cut
    off in space or time) with `stills.cjs`. Then run the cut-off check, which samples every paper scene and fails if
    text or a drawing touches the edge of the frame (flagged stills land in `<edit dir>/textcheck/`):
@@ -321,13 +327,13 @@ from its place in the talk and cut to the very front as a cold open. The viewer 
   cards set too large): size text to fit its box, as the scripture card does by counting lines.
 - Re-planning now deletes `edl.plan.json` itself, so the storyboard script starts from the new plan; re-run the
   storyboard script after every prep. Re-run `facetrack.py` if you change `transcript.json` by hand.
-- A re-cut clip is re-transcribed, and whisper may hear words differently ("give way" came back as "giveaway"):
+- A re-cut clip is re-transcribed, and Parakeet may hear words differently ("give way" came back as "giveaway"):
   a storyboard script that looks phrases up should `x.fix` such words first.
-- Whisper skips stretches of speech now and then; check captions for gaps and re-transcribe that stretch with word
+- The transcriber can skip stretches of speech; check captions for gaps and re-transcribe that stretch with word
   timestamps, then `x.insert_words(...)`.
 - A stray half-word at a join: `x.cut_out(a, b)` closes the gap.
 - A hook that starts mid-phrase ("And many people…") must start on the whole first word: starting it at the second
-  word leaves a clipped half-"And" that whisper still hears. Include the word or pick a later start.
+  word leaves a clipped half-"And" that the transcriber still hears. Include the word or pick a later start.
 - Check subtitle timing by numbers, not by eye: compare `transcript.json` with `transcript.whisper.json` and look at
   any word whose start moved earlier by more than 0.25 s or later by more than 0.6 s; a run of such words means the
   pauses were not measured (see house rule 7).
@@ -340,6 +346,6 @@ from its place in the talk and cut to the very front as a cold open. The viewer 
   the first renders. The pipeline now checks: the normalising step and `sound.py`'s voice track put a one-sided voice
   on both channels (`voice: the right channel of the recording is silent…` in the render log). Check a finished
   clip's two channels with `astats` if a new camera or recorder is used.
-- Flow copies a face from any reference image that contains one: never pass a photo of a person as a style reference.
+- Flow and Higgsfield copy a face from any reference image that contains one: never pass a photo of a person as a style reference.
 - `flow_agent_images` rewrites prompts and can drift from the style: compare each batch with the references.
 - Long renders: run them from a detached queue script (nohup) so a session restart doesn't kill them.
